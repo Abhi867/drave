@@ -23,7 +23,7 @@ from drave.config import Settings
 from drave.errors import DraveError
 from drave.layout import Install
 
-__all__ = ["MIN_PYTHON", "Install", "Settings", "DraveError", "__version__"]
+__all__ = ["MIN_PYTHON", "DraveError", "Install", "Settings", "__version__"]
 
 __version__ = "0.1.0"
 
