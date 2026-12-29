@@ -1,0 +1,170 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "drave-sync"
+version = "0.1.0"
+description = "Never-destructive folder sync with encrypted, deduplicated revision history and per-profile encrypted folders."
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = ["backup", "sync", "rclone", "restic", "encryption", "cli"]
+
+license = { text = "MIT" }
+
+authors = [{ name = "Drave contributors" }]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: System :: Archiving :: Backup",
+  "Topic :: Security :: Cryptography",
+  "Typing :: Typed",
+]
+
+# PyYAML: the vault policy and access manifests are YAML.
+# cryptography >= 40: `private_bytes_raw` / `public_bytes_raw` on Ed25519 keys
+#   (38 and 39 lack them).
+#   The previous code carried a runtime fallback for older releases built out of
+#   `__import__(..., fromlist=[...])` calls; a version floor states the same
+#   requirement declaratively and lets the code read normally.
+dependencies = [
+  "PyYAML>=6.0",
+  "cryptography>=40.0",
+]
+
+[project.optional-dependencies]
+# psutil gives a portable battery reading. Optional on purpose: requiring a C
+# extension to decide whether to run a backup is a poor trade, and every
+# platform has a fallback in drave.scheduler.
+battery = ["psutil>=5.9"]
+dev = [
+  "pytest>=7.4",
+  "pytest-cov>=4.1",
+  "ruff>=0.5",
+  "mypy>=1.8",
+  "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+drave = "drave.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Abhi867/drave"
+Documentation = "https://github.com/Abhi867/drave/tree/main/docs"
+Issues = "https://github.com/Abhi867/drave/issues"
+Changelog = "https://github.com/Abhi867/drave/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drave"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/drave", "tests", "docs", "install", "README.md", "CHANGELOG.md", "LICENSE"]
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "7.4"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = ["error"]
+markers = [
+  "requires_rclone: needs a real rclone binary on PATH",
+  "requires_restic: needs a real restic binary on PATH",
+]
+
+[tool.coverage.run]
+source = ["drave"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "@abstractmethod",
+  "if __name__ == .__main__.:",
+]
+
+# ---------------------------------------------------------------------------
+# Lint / format
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 96
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",    # pycodestyle
+  "F",         # pyflakes
+  "I",         # import sorting
+  "N",         # naming
+  "UP",        # pyupgrade
+  "B",         # bugbear
+  "A",         # shadowing builtins
+  "C4",        # comprehensions
+  "SIM",       # simplify
+  "PTH",       # prefer pathlib
+  "RET",       # return consistency
+  "ARG",       # unused arguments
+  "BLE",       # blind except
+  "S",         # bandit-style security checks
+  "RUF",
+]
+ignore = [
+  # Subprocess use is the entire point of this tool; every argv is constructed
+  # from literals and validated paths, never from a shell string.
+  "S603", "S607",
+  # `assert` is allowed everywhere, not only in tests. The per-file entries
+  # below repeat it for tests so they stay correct if this line is removed.
+  "S101",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests legitimately poke at internals and use asserts.
+"tests/*" = ["S101", "ARG001", "ARG002", "SLF001"]
+# The CLI is one long parser definition; short local names there aid reading.
+"src/drave/cli.py" = ["E501"]
+# RUF001 flags ambiguous Unicode characters. console.py holds the table that maps
+# exactly those characters to ASCII, so containing them is the point; flagging it
+# is the rule working correctly on the one file that must be exempt.
+"src/drave/console.py" = ["RUF001"]
+# test_console.py deliberately feeds typographic characters through the fallback,
+# so it needs the same exemption for the same reason.
+"tests/test_console.py" = ["RUF001", "S101", "ARG001", "ARG002", "SLF001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["drave"]
+
+# ---------------------------------------------------------------------------
+# Types
+# ---------------------------------------------------------------------------
+[tool.mypy]
+# Type-check against the oldest supported Python, so code using a newer
+# standard-library API fails here rather than on a user's machine.
+python_version = "3.12"
+files = ["src/drave"]
+strict = false
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+# psutil is an optional extra; its absence must not fail a type check.
+module = ["psutil"]
+ignore_missing_imports = true

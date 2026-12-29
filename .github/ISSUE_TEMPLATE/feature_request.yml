@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a change in behaviour or a new capability.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: >-
+        What are you trying to do that Drave makes hard? Describe the situation
+        rather than the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like it to do
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: >-
+        Including whether rclone, restic or Syncthing already solve this directly.
+        Drave deliberately stays a thin layer over those tools.
+
+  - type: checkboxes
+    id: guarantees
+    attributes:
+      label: Guarantees
+      description: >-
+        Drave's value comes from a small set of promises (see CONTRIBUTING.md).
+        A proposal that needs one relaxed is not automatically rejected, but it
+        does need to say so.
+      options:
+        - label: This can be built without allowing a transfer to delete data
+        - label: This can be built without weakening the encryption boundary
+        - label: This can be built without making the scheduled run able to prompt
+        - label: This would require relaxing one of the guarantees (explain above)

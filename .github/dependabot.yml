@@ -1,0 +1,19 @@
+# The workflow pins each action to a commit SHA, so nothing updates on its own;
+# Dependabot proposes the bumps (SHA and version comment together) as PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]

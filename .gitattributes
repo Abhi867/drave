@@ -1,0 +1,28 @@
+# Line endings matter more than usual here: this repository is checked out on
+# Windows, macOS and Linux, and git on Windows would otherwise convert everything
+# to CRLF.
+#
+# A shell script with CRLF endings fails on macOS and Linux with the notoriously
+# unhelpful:
+#     /bin/bash^M: bad interpreter: No such file or directory
+# Python tolerates CRLF, but a shebang with a trailing  breaks the same way when
+# the file is executed directly. So both are pinned to LF regardless of platform.
+*.sh    text eol=lf
+*.py    text eol=lf
+
+# cmd.exe genuinely wants CRLF: a .cmd with LF endings can mis-parse multi-line
+# constructs such as goto labels.
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+
+# Text that follows the platform.
+*.md    text
+*.yml   text
+*.yaml  text
+*.toml  text
+*.json  text
+
+# Keep generated diffs readable in reviews.
+*.png   binary
+*.jpg   binary

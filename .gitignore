@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Editors and OS cruft
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Never commit anything that looks like key material or a real config. Drave
+# generates all of these at runtime, so a match here is a mistake, not a file
+# someone meant to add.
+*.key
+*.keys
+*.keystore
+*.pem
+settings.json
+revision-password.txt
+restic-password.txt
+.vault/

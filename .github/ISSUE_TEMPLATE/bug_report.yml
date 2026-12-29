@@ -1,0 +1,82 @@
+name: Bug report
+description: Something behaves incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        **If this is a security issue, stop and read SECURITY.md instead.**
+        Anything that could let someone read data they should not belongs in a
+        private advisory, not a public issue.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. cd ~/work/Project
+        2. drave push
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `drave doctor`
+      description: >-
+        Run `drave doctor` and paste the output. It reports most misconfigurations
+        directly. Redact paths if you need to, but please keep the check names and
+        PASS/WARN/FAIL levels.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Drave version
+      placeholder: "output of: drave --version"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux, Other]
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "output of: python --version"
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: >-
+        Contents of `.drave/settings/settings.json`. **Redact the remote path if it
+        reveals anything private, and never paste a password.**
+      render: json
+
+  - type: checkboxes
+    id: data-loss
+    attributes:
+      label: Data safety
+      options:
+        - label: This bug involved data appearing to be lost or deleted
+        - label: This bug involved key material or a password
