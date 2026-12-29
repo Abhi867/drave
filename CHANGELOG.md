@@ -133,6 +133,10 @@ installable, tested project.
 
 ### Fixed
 
+- **The first `drave sync` or `drave pull` on a new setup no longer fails.** The
+  remote folder does not exist until the first push, and that was reported as
+  "directory not found". It now counts as nothing to pull. Any other pull failure
+  still stops the run before the push.
 - **The connection check no longer times out on a working Google Drive.** It
   listed the top of the remote, which on a busy Drive took 5 to 40 seconds and
   failed `push`, `autopush` and `doctor` after 20. It now makes one quota

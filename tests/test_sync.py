@@ -185,6 +185,44 @@ def test_a_failed_transfer_reports_that_nothing_was_deleted(
     assert "Nothing was deleted" in (caught.value.hint or "")
 
 
+def test_first_sync_pushes_when_the_remote_folder_does_not_exist_yet(
+    install: Install, runner: FakeRunner, console
+) -> None:
+    """A new setup has an empty remote; `drave sync` must create it, not fail."""
+    remote = install.settings.remote
+    runner.when(f"rclone copy {remote}", returncode=3)
+    runner.when(f"rclone lsf {remote}", returncode=3)
+
+    engine(install, runner, console).run("sync", scope="")
+
+    assert [call[3] for call in copy_calls(runner)] == [str(install.root), remote]
+
+
+def test_first_pull_from_a_missing_remote_folder_succeeds(
+    install: Install, runner: FakeRunner, console
+) -> None:
+    remote = install.settings.remote
+    runner.when(f"rclone copy {remote}", returncode=3)
+    runner.when(f"rclone lsf {remote}", returncode=3)
+
+    assert engine(install, runner, console).run("pull", scope="").mode == "pull"
+
+
+@pytest.mark.parametrize("probe", [0, 1], ids=["folder-exists", "remote-unreachable"])
+def test_not_found_during_a_real_pull_still_fails_and_never_pushes(
+    install: Install, runner: FakeRunner, console, probe: int
+) -> None:
+    """Only a remote folder confirmed missing is excused."""
+    remote = install.settings.remote
+    runner.when(f"rclone copy {remote}", returncode=3)
+    runner.when(f"rclone lsf {remote}", returncode=probe)
+
+    with pytest.raises(RemoteError, match="pull failed"):
+        engine(install, runner, console).run("sync", scope="")
+
+    assert len(copy_calls(runner)) == 1
+
+
 def test_missing_root_is_a_configuration_error(
     install: Install, runner, console, tmp_path
 ) -> None:

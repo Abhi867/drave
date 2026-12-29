@@ -31,7 +31,7 @@ from drave.console import Console
 from drave.console import console as default_console
 from drave.errors import ConfigurationError, DraveError, RemoteError, UsageError
 from drave.layout import Install
-from drave.processes import Rclone
+from drave.processes import RCLONE_DIRECTORY_NOT_FOUND, Rclone
 
 #: The three real modes. ``update`` is kept as an alias by the CLI only.
 MODES = ("push", "pull", "sync")
@@ -171,6 +171,18 @@ class SyncEngine:
             backup_dir=str(backup_dir),
             log_file=self.install.transfer_log_path,
         )
+        # Before the first push the remote folder does not exist, which is not a
+        # failure: there is just nothing to pull. The exit code alone does not
+        # prove that, since a folder vanishing mid-transfer gives the same one.
+        remote = self.install.settings.remote
+        if result.returncode == RCLONE_DIRECTORY_NOT_FOUND and self.rclone.folder_missing(
+            remote
+        ):
+            self.console.warn(f"{remote} does not exist yet, so there is nothing to pull.")
+            self.console.detail(
+                "Normal before the first push. Otherwise check 'remote' in settings.json."
+            )
+            return
         self._check(result.returncode, "pull")
 
     def _push(self, filter_path: Path, stamp: str) -> None:

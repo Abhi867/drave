@@ -58,6 +58,10 @@ class Completed:
         return (self.stderr or self.stdout or "").strip()
 
 
+#: rclone's documented exit code for "directory not found".
+RCLONE_DIRECTORY_NOT_FOUND = 3
+
+
 class Runner(Protocol):
     """Anything that can run an argument vector."""
 
@@ -177,6 +181,17 @@ class Rclone:
     def path_exists(self, remote_path: str) -> bool:
         result = self.runner.run(["rclone", "lsf", remote_path], capture=True)
         return result.ok and bool(result.stdout.strip())
+
+    def folder_missing(self, remote_path: str) -> bool:
+        """Whether the remote answered that *remote_path* does not exist.
+
+        False for any other failure (network, credentials), so an outage is never
+        mistaken for an empty remote.
+        """
+        result = self.runner.run(
+            ["rclone", "lsf", remote_path, "--max-depth", "1"], capture=True
+        )
+        return result.returncode == RCLONE_DIRECTORY_NOT_FOUND
 
     def list_files(self, directory: str, *, filter_file: Path) -> Completed:
         """Every file under *directory* that *filter_file* would transfer.
